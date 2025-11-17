@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                screens: {
+                    'sm': '640px',
+                    'md': '768px',
+                    'lg': '1024px',
+                    'xl': '1280px',
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Progress bar animation */
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+
+        /* Breakpoints: Mobile ≤767px, Tablet 768px-1023px, Desktop ≥1024px */
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Main Container - Flexbox -->
+    <div class="flex flex-col lg:flex-row h-screen overflow-hidden">
+        
+        <!-- Sidebar: Desktop (full display ≥1024px), Tablet/Mobile (collapsible ≤1023px) -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 h-screen bg-white border-r border-gray-200 transition-transform duration-300 z-50 lg:z-0 -translate-x-full lg:translate-x-0 w-64">
+            <div class="flex flex-col h-full">
+                <!-- Mobile/Tablet close button (≤1023px) -->
+                <div class="flex items-center justify-between p-4 lg:hidden border-b">
+                    <h2 class="text-blue-600">Menu</h2>
+                    <button onclick="toggleSidebar()" class="p-2 hover:bg-gray-100 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Navigation - Flexbox -->
+                <nav class="flex-1 overflow-y-auto py-6">
+                    <ul class="flex flex-col gap-1 px-3" id="menu-items">
+                        <li>
+                            <button onclick="setActiveMenu('dashboard')" data-menu="dashboard" class="menu-item flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors bg-blue-50 text-blue-600">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+                                </svg>
+                                <span>Dashboard</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="setActiveMenu('courses')" data-menu="courses" class="menu-item flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-50">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                                </svg>
+                                <span>My Courses</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="setActiveMenu('schedule')" data-menu="schedule" class="menu-item flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-50">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>
+                                </svg>
+                                <span>Schedule</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="setActiveMenu('assignments')" data-menu="assignments" class="menu-item flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-50">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                                </svg>
+                                <span>Assignments</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="setActiveMenu('grades')" data-menu="grades" class="menu-item flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-50">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+                                </svg>
+                                <span>Grades</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="setActiveMenu('messages')" data-menu="messages" class="menu-item flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-50">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                                <span>Messages</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button onclick="setActiveMenu('settings')" data-menu="settings" class="menu-item flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-colors text-gray-700 hover:bg-gray-50">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>
+                                </svg>
+                                <span>Settings</span>
+                            </button>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- Sidebar Footer - Flexbox -->
+                <div class="p-4 border-t border-gray-200">
+                    <div class="flex items-center gap-3 px-4 py-2">
+                        <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                            JS
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="text-sm">John Smith</span>
+                            <span class="text-xs text-gray-500">Student ID: 12345</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay for mobile/tablet (≤1023px) -->
+        <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 lg:hidden z-40 hidden" onclick="toggleSidebar()"></div>
+
+        <!-- Main Content Area - Flexbox -->
+        <div class="flex-1 flex flex-col overflow-hidden w-full">
+            
+            <!-- Header: Logo + Navigation Menu (Hamburger on mobile ≤767px) -->
+            <header class="bg-white border-b border-gray-200 sticky top-0 z-30">
+                <!-- Flexbox for header layout -->
+                <div class="flex items-center justify-between px-4 py-3 lg:px-6">
+                    
+                    <!-- Left: Logo + Hamburger (Mobile/Tablet ≤1023px) - Flexbox -->
+                    <div class="flex items-center gap-4">
+                        <!-- Hamburger Menu Button (≤1023px) -->
+                        <button onclick="toggleSidebar()" class="lg:hidden p-2 hover:bg-gray-100 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
+                            </svg>
+                        </button>
+                        <!-- Logo -->
+                        <h1 class="text-xl text-blue-600">StudentPortal</h1>
+                    </div>
+
+                    <!-- Center: Search Bar (Hidden on mobile ≤767px, visible on tablet/desktop ≥768px) - Flexbox -->
+                    <div class="hidden md:flex items-center flex-1 max-w-xl mx-8">
+                        <div class="relative w-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                            </svg>
+                            <input type="search" placeholder="Search courses, assignments..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <!-- Right: Notifications + User Avatar - Flexbox -->
+                    <div class="flex items-center gap-2 md:gap-4">
+                        <button class="relative p-2 hover:bg-gray-100 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                            </svg>
+                            <span class="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full"></span>
+                        </button>
+                        <div class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content: Grid/Flex layouts that stretch with screen width -->
+            <main class="flex-1 overflow-y-auto">
+                <div class="w-full px-4 py-4 md:px-6 md:py-6 lg:px-8 lg:py-8 max-w-[1600px] mx-auto">
+                    
+                    <!-- Welcome Section - Flexbox (responsive) -->
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-3">
+                        <div>
+                            <h2 class="text-2xl mb-1">Welcome back, John! 👋</h2>
+                            <p class="text-gray-600">Here's what's happening with your courses today.</p>
+                        </div>
+                        <div class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm flex items-center gap-2 self-start md:self-auto">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>
+                            </svg>
+                            Monday, Nov 17, 2025
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards - CSS Grid (responsive: 1 col mobile, 2 cols tablet, 4 cols desktop) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <!-- Card 1 -->
+                        <div class="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div class="flex flex-col gap-2">
+                                    <p class="text-gray-500 text-sm">Enrolled Courses</p>
+                                    <p class="text-3xl">4</p>
+                                </div>
+                                <div class="bg-blue-100 text-blue-600 p-3 rounded-lg flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div class="flex flex-col gap-2">
+                                    <p class="text-gray-500 text-sm">Pending Assignments</p>
+                                    <p class="text-3xl">6</p>
+                                    <p class="text-sm text-gray-600">2 due this week</p>
+                                </div>
+                                <div class="bg-orange-100 text-orange-600 p-3 rounded-lg flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div class="flex flex-col gap-2">
+                                    <p class="text-gray-500 text-sm">Average Grade</p>
+                                    <p class="text-3xl">A-</p>
+                                    <p class="text-sm text-gray-600">89.5%</p>
+                                </div>
+                                <div class="bg-green-100 text-green-600 p-3 rounded-lg flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4 -->
+                        <div class="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow">
+                            <div class="flex items-start justify-between">
+                                <div class="flex flex-col gap-2">
+                                    <p class="text-gray-500 text-sm">Study Hours</p>
+                                    <p class="text-3xl">24</p>
+                                    <p class="text-sm text-gray-600">This week</p>
+                                </div>
+                                <div class="bg-purple-100 text-purple-600 p-3 rounded-lg flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Student Information Card - Flexbox (stretches with width) -->
+                    <div class="bg-white rounded-lg border border-gray-200 p-6 mb-8">
+                        <h3 class="text-xl mb-4">Student Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Info items using Flexbox -->
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm text-gray-500">Full Name</span>
+                                <span class="text-base">John Smith</span>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm text-gray-500">Student ID</span>
+                                <span class="text-base">2024-12345</span>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm text-gray-500">Email</span>
+                                <span class="text-base">john.smith@university.edu</span>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm text-gray-500">Major</span>
+                                <span class="text-base">Computer Science</span>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm text-gray-500">Year Level</span>
+                                <span class="text-base">3rd Year</span>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <span class="text-sm text-gray-500">GPA</span>
+                                <span class="text-base">3.75 / 4.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Courses Section - CSS Grid (1 col mobile, 2 cols tablet, 3-4 cols desktop) -->
+                    <div class="mb-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl">My Courses</h3>
+                            <button class="text-blue-600 hover:underline text-sm">View All</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="courses-grid">
+                            <!-- Courses will be injected here by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Transcript Section - Grid layout (stretches with width) -->
+                    <div class="bg-white rounded-lg border border-gray-200 p-6 mb-8">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl">Academic Transcript Summary</h3>
+                            <button class="text-blue-600 hover:underline text-sm">Download Full Transcript</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="border-b border-gray-200">
+                                    <tr class="text-left">
+                                        <th class="pb-3 text-sm text-gray-600">Semester</th>
+                                        <th class="pb-3 text-sm text-gray-600">Courses</th>
+                                        <th class="pb-3 text-sm text-gray-600">Credits</th>
+                                        <th class="pb-3 text-sm text-gray-600">GPA</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-gray-100">
+                                        <td class="py-3 text-sm">Fall 2024</td>
+                                        <td class="py-3 text-sm">5 courses</td>
+                                        <td class="py-3 text-sm">15 credits</td>
+                                        <td class="py-3 text-sm">3.8</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100">
+                                        <td class="py-3 text-sm">Spring 2024</td>
+                                        <td class="py-3 text-sm">5 courses</td>
+                                        <td class="py-3 text-sm">15 credits</td>
+                                        <td class="py-3 text-sm">3.7</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100">
+                                        <td class="py-3 text-sm">Fall 2023</td>
+                                        <td class="py-3 text-sm">4 courses</td>
+                                        <td class="py-3 text-sm">12 credits</td>
+                                        <td class="py-3 text-sm">3.75</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Section - CSS Grid (1 col mobile, 2 cols tablet/desktop) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <!-- Upcoming Assignments -->
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl">Upcoming Assignments</h3>
+                                <button class="text-blue-600 hover:underline text-sm">View All</button>
+                            </div>
+                            <div class="flex flex-col gap-3" id="assignments-list">
+                                <!-- Assignments will be injected here by JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Recent Grades -->
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl">Recent Grades</h3>
+                                <button class="text-blue-600 hover:underline text-sm">View All</button>
+                            </div>
+                            <div class="bg-white rounded-lg border border-gray-200 p-6">
+                                <div class="flex flex-col gap-4" id="grades-list">
+                                    <!-- Grades will be injected here by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Announcements Section - Grid (1 col mobile, 2 cols tablet/desktop) -->
+                    <div class="mb-8">
+                        <h3 class="text-xl mb-4">Announcements</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white rounded-lg border border-gray-200 p-5 border-l-4 border-l-blue-500">
+                                <div class="flex items-start gap-3">
+                                    <div class="p-2 bg-blue-100 rounded-lg">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600">
+                                            <path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="text-sm mb-1">Fall Semester Final Exams</h4>
+                                        <p class="text-xs text-gray-600 mb-2">
+                                            Final exams will be held from December 10-20. Check your schedule for specific dates and times.
+                                        </p>
+                                        <span class="text-xs text-gray-500">Posted 2 days ago</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-lg border border-gray-200 p-5 border-l-4 border-l-green-500">
+                                <div class="flex items-start gap-3">
+                                    <div class="p-2 bg-green-100 rounded-lg">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-600">
+                                            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="text-sm mb-1">Dean's List Nominations</h4>
+                                        <p class="text-xs text-gray-600 mb-2">
+                                            Congratulations! Students with GPA above 3.5 are eligible for Dean's List honors this semester.
+                                        </p>
+                                        <span class="text-xs text-gray-500">Posted 1 week ago</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Footer: Stretches with width -->
+            <footer class="bg-white border-t border-gray-200 mt-auto">
+                <div class="w-full px-4 py-4 md:px-6 lg:px-8 max-w-[1600px] mx-auto">
+                    <!-- Footer content using Flexbox -->
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div class="flex flex-col md:flex-row items-center gap-2 md:gap-6 text-sm text-gray-600">
+                            <span>© 2025 StudentPortal</span>
+                            <div class="flex items-center gap-4">
+                                <a href="#" class="hover:text-blue-600 transition-colors">Privacy Policy</a>
+                                <a href="#" class="hover:text-blue-600 transition-colors">Terms of Service</a>
+                                <a href="#" class="hover:text-blue-600 transition-colors">Contact Support</a>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <a href="#" class="text-gray-600 hover:text-blue-600 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>
+                                </svg>
+                            </a>
+                            <a href="#" class="text-gray-600 hover:text-blue-600 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                                </svg>
+                            </a>
+                            <a href="#" class="text-gray-600 hover:text-blue-600 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const courses = [
+            {
+                id: 1,
+                title: "Computer Science 101",
+                instructor: "Dr. Sarah Johnson",
+                progress: 75,
+                image: "https://images.unsplash.com/photo-1595623654300-b27329804025?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb21wdXRlciUyMHNjaWVuY2UlMjBjb2Rpbmd8ZW58MXx8fHwxNzYzMzE0MDMyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+                schedule: "Mon, Wed, Fri • 10:00 AM",
+                color: "bg-blue-100 text-blue-700"
+            },
+            {
+                id: 2,
+                title: "Advanced Mathematics",
+                instructor: "Prof. Michael Chen",
+                progress: 60,
+                image: "https://images.unsplash.com/photo-1635372722656-389f87a941b7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtYXRoZW1hdGljcyUyMGVxdWF0aW9uc3xlbnwxfHx8fDE3NjMyNTcyNjB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+                schedule: "Tue, Thu • 2:00 PM",
+                color: "bg-purple-100 text-purple-700"
+            },
+            {
+                id: 3,
+                title: "Physics Laboratory",
+                instructor: "Dr. Emily Rodriguez",
+                progress: 85,
+                image: "https://images.unsplash.com/photo-1759092912891-9f52486bb059?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwaHlzaWNzJTIwbGFib3JhdG9yeXxlbnwxfHx8fDE3NjMzNDk2MDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+                schedule: "Wed • 3:00 PM",
+                color: "bg-green-100 text-green-700"
+            },
+            {
+                id: 4,
+                title: "Business Administration",
+                instructor: "Prof. David Wilson",
+                progress: 45,
+                image: "https://images.unsplash.com/photo-1709715357520-5e1047a2b691?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxidXNpbmVzcyUyMG1lZXRpbmd8ZW58MXx8fHwxNzYzMjc1MzM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+                schedule: "Mon, Wed • 1:00 PM",
+                color: "bg-orange-100 text-orange-700"
+            }
+        ];
+
+        const assignments = [
+            {
+                id: 1,
+                title: "Data Structures Final Project",
+                course: "Computer Science 101",
+                dueDate: "Nov 20, 2025",
+                status: "pending",
+                priority: "high"
+            },
+            {
+                id: 2,
+                title: "Calculus Problem Set 8",
+                course: "Advanced Mathematics",
+                dueDate: "Nov 18, 2025",
+                status: "submitted",
+                priority: "medium"
+            },
+            {
+                id: 3,
+                title: "Lab Report - Thermodynamics",
+                course: "Physics Laboratory",
+                dueDate: "Nov 22, 2025",
+                status: "pending",
+                priority: "high"
+            },
+            {
+                id: 4,
+                title: "Market Analysis Report",
+                course: "Business Administration",
+                dueDate: "Nov 25, 2025",
+                status: "graded",
+                priority: "low"
+            }
+        ];
+
+        const recentGrades = [
+            { course: "Computer Science 101", assignment: "Quiz 3", grade: "A-", score: 92 },
+            { course: "Advanced Mathematics", assignment: "Midterm Exam", grade: "B+", score: 87 },
+            { course: "Physics Laboratory", assignment: "Lab Report 4", grade: "A", score: 95 },
+            { course: "Business Administration", assignment: "Case Study", grade: "B", score: 85 }
+        ];
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        // Set active menu item
+        function setActiveMenu(menuId) {
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                if (item.dataset.menu === menuId) {
+                    item.classList.remove('text-gray-700', 'hover:bg-gray-50');
+                    item.classList.add('bg-blue-50', 'text-blue-600');
+                } else {
+                    item.classList.remove('bg-blue-50', 'text-blue-600');
+                    item.classList.add('text-gray-700', 'hover:bg-gray-50');
+                }
+            });
+            
+            // Close sidebar on mobile/tablet
+            if (window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+        }
+
+        // Render courses
+        function renderCourses() {
+            const coursesGrid = document.getElementById('courses-grid');
+            coursesGrid.innerHTML = courses.map(course => `
+                <div class="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-xl transition-shadow cursor-pointer group">
+                    <div class="flex flex-col h-full">
+                        <div class="relative h-40 overflow-hidden">
+                            <img src="${course.image}" alt="${course.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute top-3 right-3">
+                                <span class="${course.color} px-2 py-1 rounded-full text-xs">In Progress</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col flex-1 p-5">
+                            <h3 class="text-lg mb-1">${course.title}</h3>
+                            <p class="text-sm text-gray-500 mb-4">${course.instructor}</p>
+                            <div class="flex items-center gap-2 mb-4 text-sm text-gray-600">
+                                <span>${course.schedule}</span>
+                            </div>
+                            <div class="flex flex-col gap-2 mt-auto">
+                                <div class="flex items-center justify-between text-sm">
+                                    <span class="text-gray-600">Progress</span>
+                                    <span>${course.progress}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-600 h-2 rounded-full progress-bar" style="width: ${course.progress}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render assignments
+        function renderAssignments() {
+            const statusColors = {
+                pending: "bg-yellow-100 text-yellow-700",
+                submitted: "bg-blue-100 text-blue-700",
+                graded: "bg-green-100 text-green-700"
+            };
+
+            const priorityColors = {
+                high: "text-red-500",
+                medium: "text-orange-500",
+                low: "text-green-500"
+            };
+
+            const assignmentsList = document.getElementById('assignments-list');
+            assignmentsList.innerHTML = assignments.map(assignment => `
+                <div class="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer">
+                    <div class="flex items-start gap-4">
+                        <div class="p-2 bg-gray-100 rounded-lg flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-600">
+                                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1 flex flex-col gap-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex flex-col">
+                                    <h4 class="text-sm">${assignment.title}</h4>
+                                    <p class="text-xs text-gray-500">${assignment.course}</p>
+                                </div>
+                                <span class="${statusColors[assignment.status]} px-2 py-1 rounded-full text-xs">${assignment.status}</span>
+                            </div>
+                            <div class="flex items-center gap-4 text-xs text-gray-600">
+                                <div class="flex items-center gap-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${priorityColors[assignment.priority]}">
+                                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                    <span>Due ${assignment.dueDate}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render grades
+        function renderGrades() {
+            const gradesList = document.getElementById('grades-list');
+            gradesList.innerHTML = recentGrades.map((grade, index) => `
+                <div class="flex items-center justify-between pb-4 border-b ${index === recentGrades.length - 1 ? 'border-b-0 pb-0' : ''}">
+                    <div class="flex flex-col gap-1">
+                        <p class="text-sm">${grade.assignment}</p>
+                        <p class="text-xs text-gray-500">${grade.course}</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-600">
+                                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                            </svg>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="text-lg">${grade.grade}</span>
+                            <span class="text-xs text-gray-500">${grade.score}%</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCourses();
+            renderAssignments();
+            renderGrades();
+        });
+    </script>
+</body>
+</html>
