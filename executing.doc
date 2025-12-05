@@ -1,0 +1,205 @@
+3. EXECUTING
+Student Portal: Execution Plan aligned to index.html UI components (Dashboard, Courses, Assignments, Grades, Messages, Settings, Announcements)
+
+3.1 Requirements Gathering (Survey, Interviews)
+Objectives
+- Confirm high‑value features visible in index.html: Dashboard stats, Courses cards, Assignments list, Grades summary, Announcements, Profile/Settings, Search, Mobile sidebar.
+- Identify daily student workflows: checking upcoming assignments, viewing grades, tracking progress, reading announcements, managing schedule, messaging faculty.
+
+Methods
+- In‑portal survey (triggered from dashboard): 10 quick questions, ~2 minutes.
+- 25 student interviews (mix of years and majors), 8 faculty interviews (advisors, lecturers).
+- Heuristic review of current LMS usage and analytics: clicks on “Assignments,” “Grades,” search queries, sidebar navigation, mobile vs. desktop behavior.
+
+Key Questions
+- Which dashboard stats matter most (Pending Assignments, Average Grade, Study Hours, Enrolled Courses)?
+- How do students prioritize work (due date vs. course vs. priority)?
+- What info is missing on Courses cards (attendance, next session, resources)?
+- How do students prefer to view grades (per assignment vs. per course)?
+- What announcements are essential and how often?
+- Is search useful across courses and assignments? What filters are needed?
+
+Deliverables
+- Requirements Matrix with Must/Should/Could:
+  • Must: Dashboard cards, Upcoming Assignments, Recent Grades, Announcements, responsive sidebar, course progress bar.
+  • Should: Search, status badges, transcript summary, messages shortcut.
+  • Could: Study hours tracking, PDF transcript, notification indicators.
+- Interview summaries and personas (e.g., “Deadline‑Driven Junior,” “Mobile‑First Freshman”).
+- Prioritized backlog mapped to visible UI sections: Dashboard, Courses, Assignments, Grades, Schedule, Messages, Settings.
+
+3.2 User Inputs Documentation
+User‑Facing Inputs
+- Assignments: title, course, due date, status (pending/submitted/graded), priority (high/medium/low).
+- Courses: title, instructor, schedule, progress (%), image banner, status tag (“In Progress”).
+- Grades: course, assignment, grade letter, score (%).
+- Announcements: title, message, category color (info/warning/success), posted time.
+- Profile: name, student ID, major, year level, GPA, email.
+- Search: query string for courses/assignments.
+
+Data Contracts (JSON examples aligned to index.html rendering)
+- Course
+  { id, title, instructor, progress, image, schedule, color }
+- Assignment
+  { id, title, course, dueDate, status, priority }
+- Grade
+  { course, assignment, grade, score }
+- Announcement
+  { id, title, body, category, postedAgo }
+
+Validation Rules
+- Required: id, title; dates in “MMM DD, YYYY”; progress 0–100; score 0–100.
+- Enums: status ∈ {pending, submitted, graded}; priority ∈ {high, medium, low}.
+- Strings sanitized (no HTML); images must be HTTPS.
+
+Sources
+- SIS export (profile, transcript), LMS API (courses, assignments, grades), faculty CMS entries (announcements), student submissions (status changes).
+
+3.3 Website Content Development
+
+3.3.1 Templates and Tools
+Templates (match UI components)
+- Dashboard Stat Card: title, main value, subtext, icon (Tailwind card with hover shadow).
+- Course Card: image header, status pill (color class), instructor, schedule, progress bar.
+- Assignment Item: icon, title, course, status badge, due date clock, priority color.
+- Grade Row: assignment name, course, grade letter, percentage, icon avatar.
+- Announcement Card: left color strip by category, title, description, “posted X days ago.”
+Tools
+- Tailwind CDN (already included).
+- Vanilla JS renderers: renderCourses(), renderAssignments(), renderGrades() (already present).
+- Icon set via inline SVG (already used).
+- Content guidelines: concise, scannable labels, consistent date format, status colors.
+
+3.3.2 Articles and Pages
+Dashboard
+- Welcome message personalized with name and date badge.
+- Stats explainers:
+  • Enrolled Courses: number from courses array length.
+  • Pending Assignments: count status=pending, subcopy “X due this week.”
+  • Average Grade: weighted average to letter + percentage.
+  • Study Hours: optional self‑logged metric or derived from scheduled sessions.
+- Quick Links: View All buttons for Courses, Assignments, Grades.
+
+Courses Page
+- Course cards show instructor, schedule, progress bar, status tag “In Progress.”
+- Content blocks: course overview, syllabus link, resource links, next session reminder.
+
+Assignments Page
+- Lists by due date with status badges and priority colors.
+- Filters: by status, course, due soon (≤7 days).
+- Item details: submission instructions, attachments, grade rubric link.
+
+Grades Page
+- Recent Grades list: assignment → letter + percentage.
+- Transcript Summary table: semester rows with courses count, credits, GPA.
+- Download Full Transcript: triggers PDF/Doc export.
+
+Messages Page
+- Conversation list (course or instructor threads), notifications dot on header icon.
+- Quick actions: reply, attach, mark as read.
+
+Settings Page
+- Profile details (name, ID, email, major, year level, GPA).
+- Preferences: notification settings, privacy, theme (future), data export.
+
+3.3.3 Links and Resources
+- Help Center pages: “Submit assignments,” “View grades,” “Sync your calendar,” “Contact Support.”
+- Policies: Privacy Policy, Terms of Service (footer links).
+- Downloads: Transcript PDF; course syllabus per card; campus resources (advising, tutoring).
+
+3.3.4 FAQ / Ask the Expert Section
+FAQ Topics (short answers)
+- How to update personal info? Use Settings → Profile, changes sync with SIS in 24–48h.
+- What’s the late submission policy? See course syllabus; badges change to “late” when past due (future enhancement).
+- How to dispute a grade? Use Messages to contact instructor; add assignment ID.
+- Schedule conflicts? Contact advisor; request via “User Requests.”
+
+Ask the Expert
+- Form fields: category (academic/technical), subject, description, attachments.
+- SLA: 48 hours response; routed to advisor or IT based on category.
+
+3.3.5 User Requests Feature
+Use Cases
+- Course enrollment change, deadline extension, transcript correction.
+Workflow
+- Submit request → immediate acknowledgment → staff review → status updates via Messages.
+Form Fields
+- Category, description, course/assignment reference, due date relevance, attachments.
+
+3.4 Website Design (UI/UX)
+Navigation
+- Sticky sidebar on desktop; mobile overlay with hamburger button. Active menu item gets blue background.
+Visual Hierarchy
+- Clean cards, subtle shadows, color‑coded statuses (yellow pending, blue submitted, green graded).
+- Progress bars animate via CSS transition (progress-bar class).
+Accessibility
+- Semantic headings (h1–h4 used), focus states, color contrast for badges and buttons.
+Responsiveness
+- Breakpoints: sm 640px, md 768px, lg 1024px, xl 1280px as configured.
+- Grid adapts: stats 1/2/4 cols; courses 1/2/3–4 cols; bottom section 1/2 cols.
+
+3.5 Website Construction (Development & CMS Setup)
+Frontend
+- index.html uses Tailwind CDN and vanilla JS render functions tied to IDs: courses-grid, assignments-list, grades-list.
+- Componentization plan: extract renderers to modules (courses.js, assignments.js, grades.js) later.
+Data Layer
+- Current: in‑file arrays (courses, assignments, recentGrades).
+- Next: fetch from /api with loading states, errors, and retry; sanitize strings.
+CMS
+- Collections: Announcements, FAQs, Static Pages (Policies, Help).
+- Roles: Faculty (announcements), Admin (policies), Student (view).
+Build/Perf
+- Lint HTML/JS, minify, set cache headers, optimize images, defer noncritical JS, lazy‑load course images.
+
+3.6 Website Testing (Functional, Performance, Security)
+Functional
+- Sidebar toggle on mobile/tablet; active menu state; render lists correctly; date format consistent; View All buttons route.
+- Edge cases: empty arrays show friendly “No items yet.”
+Performance
+- Lighthouse ≥90: compress images, reduce DOM nodes, avoid layout shifts (use fixed heights for images).
+Security
+- Input sanitization for any user‑generated text; strict Content Security Policy; HTTPS; no inline event strings from untrusted input.
+UAT
+- Student and faculty walkthroughs covering Dashboard → Assignments → Grades → Announcements; defect triage in backlog.
+
+3.7 Website Promotion (Marketing Campaigns)
+Channels
+- Email to students, LMS banner, campus screens, department newsletters.
+Assets
+- Short GIF of dashboard, “What’s new” highlights, quick start guide (1 page).
+Timing
+- Soft launch before finals; weekly tips; feedback survey embedded in dashboard.
+
+3.8 Website Roll‑out (Go‑live)
+Plan
+- Phase 1: CS department pilot; Phase 2: campus‑wide.
+Monitoring
+- Real‑time error logs; usage analytics for menu clicks, search queries, device mix.
+Support
+- Help desk readiness; in‑app announcement card with “Need help?” link; fallback pages if API down.
+
+3.9 Benefits Realization Measurement
+KPIs
+- On‑time submissions (%), grade views per week, support tickets reduction, mobile engagement rate.
+Baselines
+- Measure 4 weeks pre‑launch vs. 4 weeks post‑launch.
+Feedback
+- NPS via dashboard survey; collect qualitative comments; heatmap of clicks.
+Iteration
+- Improve search relevance, clarify course progress, streamline assignments list filters, enhance mobile sidebar behavior.
+
+Appendix A: Mapping to index.html Elements
+- Sidebar: nav buttons data-menu attributes; setActiveMenu() state classes.
+- Dashboard Cards: four stat cards with icons and values.
+- Courses Grid: #courses-grid populated by renderCourses() with image, status pill, progress bar.
+- Upcoming Assignments: #assignments-list with status badges and due dates.
+- Recent Grades: #grades-list rows with letter/score.
+- Transcript Summary: table with semester rows.
+- Announcements: cards with left border color and “Posted X days ago.”
+- Header: search bar (md+), notifications dot, avatar.
+- Footer: policy links and social icons.
+
+Appendix B: Content Style Guide
+- Tone: concise, student‑friendly, action‑oriented.
+- Dates: “MMM DD, YYYY” consistent with index.html (e.g., Nov 17, 2025).
+- Status colors: pending yellow, submitted blue, graded green.
+- Accessibility: avoid color‑only distinctions; include labels/badges.
